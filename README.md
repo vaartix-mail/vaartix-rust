@@ -1,5 +1,7 @@
 # Vaartix Rust SDK
 
+[![crates.io](https://img.shields.io/crates/v/vaartix)](https://crates.io/crates/vaartix) [![CI](https://github.com/vaartix-mail/vaartix-rust/actions/workflows/ci.yml/badge.svg)](https://github.com/vaartix-mail/vaartix-rust/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/license-MIT-blue)](https://github.com/vaartix-mail/vaartix-rust/blob/main/LICENSE)
+
 The official Rust client for [Vaartix](https://vaartix.com), the transactional email API built in India.
 Data stored in India (AWS Mumbai), pricing in ₹.
 
