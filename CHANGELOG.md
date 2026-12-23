@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
 - `emails().list_with(&ListEmailsQuery)`: filter the email list by `tag`, `domain_id`, `since` and `until`,
   plus `status`, `search`, `days` and `api_key_id`. `list(limit, before)` is unchanged.
