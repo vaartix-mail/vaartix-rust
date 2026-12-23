@@ -1,7 +1,7 @@
 use std::sync::{Arc, Mutex};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
-use vaartix::{Client, SendEmail, UpdateDomain, UpdateWebhook};
+use vaartix::{Client, ListEmailsQuery, SendEmail, UpdateDomain, UpdateWebhook};
 
 #[derive(Default, Debug, Clone)]
 struct Seen {
@@ -150,6 +150,45 @@ async fn reads_lists_and_cancels() {
     assert_eq!(seen.lock().unwrap().path, "/emails?limit=5&before=em_9");
     c.emails().cancel("em_3").await.unwrap();
     assert_eq!(seen.lock().unwrap().path, "/emails/em_3/cancel");
+}
+
+#[tokio::test]
+async fn lists_with_filters() {
+    let (c, seen) = mock(200, r#"{"data":[],"hasMore":false}"#).await;
+    c.emails()
+        .list_with(&ListEmailsQuery {
+            limit: Some(10),
+            before: Some("em_9".into()),
+            status: Some("bounced".into()),
+            search: Some("priya".into()),
+            days: Some(7),
+            api_key_id: Some("key_1".into()),
+            tag: Some("plan:pro annual".into()),
+            domain_id: Some("dom_1".into()),
+            since: Some("2026-12-01".into()),
+            until: Some("2026-12-08T00:00:00+05:30".into()),
+        })
+        .await
+        .unwrap();
+    assert_eq!(
+        seen.lock().unwrap().path,
+        "/emails?limit=10&before=em_9&status=bounced&search=priya&days=7&apiKeyId=key_1\
+         &tag=plan%3Apro%20annual&domainId=dom_1&since=2026-12-01\
+         &until=2026-12-08T00%3A00%3A00%2B05%3A30"
+    );
+    c.emails()
+        .list_with(&ListEmailsQuery {
+            domain_id: Some("dom_1".into()),
+            ..Default::default()
+        })
+        .await
+        .unwrap();
+    assert_eq!(seen.lock().unwrap().path, "/emails?domainId=dom_1");
+    c.emails()
+        .list_with(&ListEmailsQuery::default())
+        .await
+        .unwrap();
+    assert_eq!(seen.lock().unwrap().path, "/emails");
 }
 
 #[tokio::test]

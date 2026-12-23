@@ -243,18 +243,38 @@ impl Emails<'_> {
             .await
     }
     /// Recent emails, newest first. `limit` 1–100 (None = 20); `before` pages back from an email ID.
+    /// Use [`list_with`](Self::list_with) to filter.
     pub async fn list(
         &self,
         limit: Option<u32>,
         before: Option<&str>,
     ) -> Result<ListEmails, Error> {
+        self.list_with(&ListEmailsQuery {
+            limit,
+            before: before.map(str::to_owned),
+            ..Default::default()
+        })
+        .await
+    }
+    /// Recent emails, newest first, filtered by tag, domain, date range and more.
+    /// Needs a full-access key.
+    pub async fn list_with(&self, query: &ListEmailsQuery) -> Result<ListEmails, Error> {
         let mut q = Vec::new();
-        if let Some(l) = limit {
-            q.push(format!("limit={l}"));
-        }
-        if let Some(b) = before {
-            q.push(format!("before={}", esc(b)));
-        }
+        let mut add = |k: &str, v: Option<&str>| {
+            if let Some(v) = v {
+                q.push(format!("{k}={}", esc(v)));
+            }
+        };
+        add("limit", query.limit.map(|l| l.to_string()).as_deref());
+        add("before", query.before.as_deref());
+        add("status", query.status.as_deref());
+        add("search", query.search.as_deref());
+        add("days", query.days.map(|d| d.to_string()).as_deref());
+        add("apiKeyId", query.api_key_id.as_deref());
+        add("tag", query.tag.as_deref());
+        add("domainId", query.domain_id.as_deref());
+        add("since", query.since.as_deref());
+        add("until", query.until.as_deref());
         let path = if q.is_empty() {
             "/emails".to_owned()
         } else {

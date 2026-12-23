@@ -212,6 +212,42 @@ pub struct ListEmails {
     pub has_more: bool,
 }
 
+/// Filters and paging for [`Emails::list_with`](crate::Emails::list_with). `None` leaves a filter out.
+///
+/// ```
+/// let query = vaartix::ListEmailsQuery {
+///     tag: Some("plan:pro".into()),
+///     since: Some("2026-12-01".into()),
+///     ..Default::default()
+/// };
+/// # let _ = query;
+/// ```
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct ListEmailsQuery {
+    /// 1–100 (`None` = 20).
+    pub limit: Option<u32>,
+    /// Emails older than this email ID. Pass the last email's ID with the same filters for the next page.
+    pub before: Option<String>,
+    /// Only emails with this status, for example `bounced`.
+    pub status: Option<String>,
+    /// Matches recipients and subjects.
+    pub search: Option<String>,
+    /// Only emails from the last this many days.
+    pub days: Option<u32>,
+    /// Only emails sent with this API key (`apiKeyId`).
+    pub api_key_id: Option<String>,
+    /// Emails with a tag of this name (`order`), or this exact name and value (`order:1234`).
+    /// Only the first colon splits.
+    pub tag: Option<String>,
+    /// Only emails sent from this sending domain (`domainId`).
+    pub domain_id: Option<String>,
+    /// Emails created at or after this time (inclusive): a date (`2026-12-01`, midnight UTC) or an
+    /// ISO 8601 time with `Z` or an offset (`2026-12-01T09:30:00+05:30`).
+    pub since: Option<String>,
+    /// Emails created before this time (exclusive). Same formats as `since`.
+    pub until: Option<String>,
+}
+
 /// A sending domain. Only the tracking fields are typed; `raw` has the full JSON.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
